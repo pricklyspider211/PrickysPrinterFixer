@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prickly's Printer Fixer Docs — v1.0.0</title>
+  <meta name="description" content="Official documentation for Prickly's Printer Fixer by PricklyStudios — a Windows Print Spooler diagnostic and repair utility." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            navy: '#090d1a',
+            cyanGlow: '#00d2ff',
+            purpleGlow: '#7f5af0',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Deep slate/navy canvas with subtle cyan & purple radial glows */
+    body {
+      background-color: #090d1a;
+      color: #e2e8f0;
+    }
+
+    /* Full-screen looping background video */
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    /* Dark translucent overlay with subtle radial vignette and blur for readability */
+    #bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(6, 10, 20, 0.18), rgba(6, 10, 20, 0.56)),
+        rgba(6, 10, 20, 0.32);
+      backdrop-filter: blur(1px);
+      -webkit-backdrop-filter: blur(1px);
+    }
+
+    /* Ultra-translucent liquid glassmorphism surface */
+    .glass {
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .glass-strong {
+      background: rgba(12, 18, 34, 0.44);
+      backdrop-filter: blur(20px) saturate(170%);
+      -webkit-backdrop-filter: blur(20px) saturate(170%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.26);
+    }
+
+    /* Smooth lifting hover animation for cards */
+    .lift-card {
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.32s ease,
+        border-color 0.32s ease,
+        background 0.32s ease;
+    }
+
+    .lift-card:hover {
+      transform: translateY(-6px) scale(1.012);
+      background: rgba(20, 30, 56, 0.44);
+      border-color: rgba(0, 210, 255, 0.42);
+      box-shadow:
+        0 20px 42px -12px rgba(0, 0, 0, 0.48),
+        0 0 24px -4px rgba(0, 210, 255, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+
+    /* Active sidebar indicator */
+    .nav-link {
+      transition: all 0.18s ease;
+      border-left: 2px solid transparent;
+    }
+    .nav-link.active {
+      color: #00d2ff;
+      background: rgba(0, 210, 255, 0.08);
+      border-left-color: #00d2ff;
+    }
+
+    /* Accordion smooth expansion */
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.28s ease, opacity 0.25s ease;
+      opacity: 0;
+    }
+    .accordion-item.open .accordion-content {
+      max-height: 360px;
+      opacity: 1;
+    }
+    .accordion-item.open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d1a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 210, 255, 0.45);
+    }
+
+    /* Offset anchor scroll for sticky header */
+    section[id] {
+      scroll-margin-top: 88px;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-white">
+
+  <!-- Full-screen Autoplaying Background Video -->
+  <video
+    id="bg-video"
+    src="https://motionbgs.com/media/501/surviving-the-last-of-us.960x540.mp4"
+    autoplay
+    loop
+    muted
+    playsinline
+    aria-hidden="true"
+  ></video>
+  <div id="bg-overlay" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 glass-strong border-x-0 border-t-0">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Mobile menu toggle -->
+        <button
+          id="mobileMenuBtn"
+          type="button"
+          aria-label="Toggle navigation menu"
+          class="lg:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <!-- Brand Mark -->
+        <a href="#introduction" class="flex items-center gap-2.5 min-w-0 group">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#00d2ff]/25 to-[#7f5af0]/30 border border-white/15 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/10">
+            <svg class="w-5 h-5 text-[#00d2ff]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V4h12v5M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v6H6v-6z" />
+            </svg>
+          </div>
+          <span class="font-bold text-white tracking-tight truncate text-sm sm:text-base group-hover:text-[#00d2ff] transition">
+            Prickly's Printer Fixer <span class="text-slate-400 font-medium">Docs</span>
+          </span>
+        </a>
+
+        <!-- Version Badge -->
+        <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-mono font-medium bg-[#00d2ff]/10 text-[#00d2ff] border border-[#00d2ff]/25 shrink-0">
+          v1.0.0
+        </span>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <a
+          href="https://pricklystudios.netlify.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 transition"
+        >
+          <span>Website</span>
+          <svg class="w-3.5 h-3.5 opacity-70" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+          </svg>
+        </a>
+        <a
+          href="https://printerfixer.pricklystudios.dpdns.org"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#00d2ff] to-[#7f5af0] hover:opacity-95 shadow-lg shadow-[#7f5af0]/25 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace Layout -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1 flex gap-8 py-8">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Sticky Left Sidebar Navigation -->
+    <aside
+      id="sidebar"
+      class="fixed lg:sticky top-0 lg:top-24 left-0 z-50 lg:z-10 h-full lg:h-[calc(100vh-7.5rem)] w-72 lg:w-64 shrink-0 -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out"
+    >
+      <div class="h-full lg:h-auto lg:max-h-full overflow-y-auto glass lg:rounded-2xl p-5 flex flex-col gap-5">
+        <div class="flex items-center justify-between lg:hidden pb-3 border-b border-white/10">
+          <span class="text-sm font-semibold text-white">Documentation</span>
+          <button id="closeSidebarBtn" type="button" aria-label="Close menu" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400 mb-3 px-2">On this page</p>
+          <nav id="tocNav" class="flex flex-col gap-1 text-sm">
+            <a href="#introduction" class="nav-link active px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">1. Introduction</a>
+            <a href="#features" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">2. Key Features</a>
+            <a href="#requirements" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">3. System Requirements</a>
+            <a href="#installation" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">4. Installation Guide</a>
+            <a href="#security" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">5. Admin Privileges &amp; Security</a>
+            <a href="#repair-process" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">6. 5-Step Repair Process</a>
+            <a href="#faq" class="nav-link px-3 py-2 rounded-r-lg text-slate-300 hover:text-white hover:bg-white/5">7. Troubleshooting &amp; FAQ</a>
+          </nav>
+        </div>
+
+        <div class="mt-auto pt-4 border-t border-white/10 text-xs text-slate-400 space-y-1.5 px-2">
+          <div class="flex items-center justify-between">
+            <span>Version</span>
+            <span class="font-mono text-slate-200">1.0.0</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Architecture</span>
+            <span class="font-mono text-slate-200">win-x64</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span>Publisher</span>
+            <span class="text-[#00d2ff] font-medium">PricklyStudios</span>
+          </div>
+          <a
+            href="https://printerfixer.pricklystudios.dpdns.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#00d2ff]/85 to-[#7f5af0]/85 hover:opacity-95 border border-white/15 shadow-lg shadow-[#7f5af0]/20 transition"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+            </svg>
+            <span>Go to Download Page</span>
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Documentation Content -->
+    <main class="flex-1 min-w-0 space-y-12 pb-16">
+
+      <!-- 1. Introduction / Overview -->
+      <section id="introduction" class="glass lift-card rounded-2xl p-6 sm:p-8 lg:p-10 relative overflow-hidden">
+        <div class="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#7f5af0]/15 blur-3xl pointer-events-none"></div>
+        <div class="relative space-y-5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-white/5 border border-white/10 text-[#00d2ff]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[#00d2ff] animate-pulse"></span>
+            Printer Health Center · Windows Utility
+          </div>
+          <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+            Prickly's <span class="bg-gradient-to-r from-[#00d2ff] to-[#7f5af0] bg-clip-text text-transparent">Printer Fixer</span>
+          </h1>
+          <p class="text-base sm:text-lg text-slate-200 leading-relaxed max-w-3xl">
+            Prickly's Printer Fixer is a lightweight Windows diagnostic and repair utility designed to resolve common printing failures cleanly. It centers on the <strong class="text-white font-semibold">Printer Health Center</strong>, providing one-click inspection, Print Spooler recovery, queue management, and end-to-end test printing without requiring manual command-line steps.
+          </p>
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="https://printerfixer.pricklystudios.dpdns.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#00d2ff] to-[#7f5af0] hover:opacity-95 shadow-lg shadow-[#00d2ff]/20 transition"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+              </svg>
+              <span>Download from Main Page</span>
+            </a>
+            <span class="text-xs text-slate-300">
+              Official documentation only — downloads are hosted on
+              <a href="https://printerfixer.pricklystudios.dpdns.org" target="_blank" rel="noopener noreferrer" class="text-[#00d2ff] hover:underline">printerfixer.pricklystudios.dpdns.org</a>.
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-3 pt-2 text-xs font-mono text-slate-200">
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">Self-contained .exe</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">No external .NET runtime</span>
+            <span class="px-3 py-1.5 rounded-lg bg-white/10 border border-white/15">Real-time Repair Log</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Key Features -->
+      <section id="features" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Key Features</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-1">Four core actions built directly into the Printer Health Center interface.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- Card 1 -->
+          <div class="glass lift-card rounded-2xl p-6 group">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00d2ff]/25 to-[#7f5af0]/25 border border-white/10 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-[#00d2ff]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white group-hover:text-[#00d2ff] transition">Fix My Printer</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Executes an automated 5-step repair sequence covering printer inspection, clearing stuck states, restarting the Windows Print Spooler service, and re-verifying readiness.
+            </p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="glass lift-card rounded-2xl p-6 group">
+            <div class="w-10 h-10 rounded-xl bg-[#00d2ff]/15 border border-[#00d2ff]/25 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-[#00d2ff]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white group-hover:text-[#00d2ff] transition">Check Printer</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Inspects all installed printers, highlights the default device, counts waiting jobs, and checks whether the Print Spooler service is currently running.
+            </p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="glass lift-card rounded-2xl p-6 group">
+            <div class="w-10 h-10 rounded-xl bg-[#7f5af0]/15 border border-[#7f5af0]/25 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-[#a78bfa]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h10M4 18h6" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white group-hover:text-[#a78bfa] transition">Open Print Queue</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Launches direct access to pending print jobs so users can inspect, pause, or cancel stalled documents right from the utility.
+            </p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="glass lift-card rounded-2xl p-6 group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center mb-4">
+              <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2h6v2m-7 4h8a2 2 0 002-2v-6H6v6a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H8a2 2 0 00-2 2v4" />
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-white group-hover:text-emerald-400 transition">Print Test Page</h3>
+            <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+              Sends a standard Windows test page to verify end-to-end communication between the OS, Print Spooler, driver, and target printer hardware.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. System Requirements -->
+      <section id="requirements" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">System Requirements</h2>
+          <p class="text-sm sm:text-base text-slate-300 mt-1">Minimal overhead with zero external runtime dependencies.</p>
+        </div>
+
+        <div class="glass lift-card rounded-2xl overflow-hidden">
+          <div class="divide-y divide-white/10 text-sm">
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">Operating System</span>
+              <span class="text-white font-semibold">Windows 10 / Windows 11 (64-bit)</span>
+            </div>
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">Architecture</span>
+              <span class="font-mono text-[#00d2ff] bg-[#00d2ff]/10 px-2.5 py-0.5 rounded-md border border-[#00d2ff]/20 w-fit">win-x64</span>
+            </div>
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">Privileges</span>
+              <span class="text-white">Administrator rights (for Print Spooler service management)</span>
+            </div>
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-slate-400 font-medium">.NET Runtime</span>
+              <span class="text-emerald-400 font-medium">Not required (self-contained single-file release)</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Installation Guide -->
+      <section id="installation" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Installation Guide</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1">Choose between the full setup wizard or the portable standalone executable.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Option A -->
+          <div class="glass lift-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-semibold text-white">Option A: Installer Setup</h3>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#00d2ff]/15 text-[#00d2ff] border border-[#00d2ff]/25">Recommended</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Double-click <code class="font-mono text-xs bg-white/10 px-1.5 py-0.5 rounded text-white">PricklysPrinterFixer-Setup.exe</code> to launch the installation wizard. Review the administrator note and choose your installation scope:
+            </p>
+            <ul class="space-y-3 text-sm text-slate-300">
+              <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="font-semibold text-white mb-1">Install for all users</div>
+                <code class="font-mono text-xs text-[#00d2ff] break-all">C:\Program Files\Prickly'sPrinterFixer</code>
+              </li>
+              <li class="p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="font-semibold text-white mb-1">Install for me only</div>
+                <code class="font-mono text-xs text-[#a78bfa] break-all">C:\Users\&lt;Username&gt;\Prickly'sPrinterFixer</code>
+              </li>
+            </ul>
+            <p class="text-xs text-slate-400">
+              During setup, check <strong class="text-slate-200">Create a desktop shortcut</strong> to place a launcher icon on your Desktop automatically.
+            </p>
+          </div>
+
+          <!-- Option B -->
+          <div class="glass lift-card rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <h3 class="text-lg font-semibold text-white">Option B: Portable Executable</h3>
+              <span class="text-xs font-mono px-2.5 py-0.5 rounded-full bg-[#7f5af0]/20 text-[#c4b5fd] border border-[#7f5af0]/30">No Install</span>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">
+              Run <code class="font-mono text-xs bg-white/10 px-1.5 py-0.5 rounded text-white">PricklysPrinterFixer.exe</code> directly from any folder or USB drive without modifying installation directories.
+            </p>
+            <ol class="space-y-2.5 text-sm text-slate-300 list-decimal list-inside pt-1">
+              <li>Download the standalone <code class="font-mono text-xs bg-white/10 px-1.5 py-0.5 rounded text-white">PricklysPrinterFixer.exe</code> binary.</li>
+              <li>Right-click the file and select <strong class="text-white">Run as administrator</strong> (or double-click and approve the UAC prompt).</li>
+              <li>Use the Printer Health Center immediately; no uninstall step is required afterward.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Administrator Privileges & Security -->
+      <section id="security" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Administrator Privileges &amp; Security</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1">Transparent explanation of why elevation is requested by Windows.</p>
+        </div>
+
+        <div class="glass lift-card rounded-2xl p-6 bg-gradient-to-br from-[#00d2ff]/10 to-[#7f5af0]/10 border border-[#00d2ff]/30 space-y-4">
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#00d2ff]/20 border border-[#00d2ff]/30 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-5 h-5 text-[#00d2ff]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+            </div>
+            <div class="space-y-2 text-sm text-slate-200 leading-relaxed">
+              <h3 class="text-base font-semibold text-white">Why Administrator Rights Are Required</h3>
+              <p>
+                Windows protects core system services from standard user accounts. Prickly's Printer Fixer requests Administrator rights <strong>strictly to start, stop, and restart the Windows Print Spooler service (<code class="font-mono text-xs text-[#00d2ff]">Spooler</code>) and manage stalled print queues</strong>.
+              </p>
+              <p class="text-slate-300">
+                The utility does <strong>not</strong> modify personal files, collect telemetry, send diagnostic data to external servers, or harm your operating system.
+              </p>
+            </div>
+          </div>
+
+          <!-- Copyable PowerShell snippet -->
+          <div class="mt-4 rounded-xl bg-[#070b15]/90 border border-white/10 overflow-hidden">
+            <div class="px-4 py-2 border-b border-white/10 flex items-center justify-between">
+              <span class="text-xs font-mono text-slate-400">PowerShell · Check Spooler Status Manually</span>
+              <button
+                type="button"
+                data-copy="Get-Service -Name Spooler"
+                class="copy-btn inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-slate-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 transition"
+              >
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="p-4 text-xs sm:text-sm font-mono text-[#00d2ff] overflow-x-auto"><code>Get-Service -Name Spooler</code></pre>
+          </div>
+          <p class="text-xs text-slate-400">
+            Note: The standard Windows UAC dialog wording is controlled by Windows itself and cannot be customized by third-party executables.
+          </p>
+        </div>
+      </section>
+
+      <!-- 6. How the 5-Step Repair Works -->
+      <section id="repair-process" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">How the 5-Step Repair Works</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1">Each step logs its timestamped outcome directly inside the Repair Log panel.</p>
+        </div>
+
+        <div class="glass lift-card rounded-2xl p-6 sm:p-8">
+          <ol class="relative border-l border-white/15 ml-3 space-y-7">
+            <li class="ml-7">
+              <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#090d1a] border border-[#00d2ff] text-xs font-mono font-bold text-[#00d2ff]">1</span>
+              <h3 class="text-base font-semibold text-white">Step 1/5 — Checking Installed Printers &amp; Spooler</h3>
+              <p class="text-sm text-slate-300 mt-1">Enumerates all configured printers, identifies the default printer, reads queued job counts, and checks the current <code class="font-mono text-xs text-[#00d2ff]">Spooler</code> service state.</p>
+            </li>
+            <li class="ml-7">
+              <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#090d1a] border border-[#00d2ff] text-xs font-mono font-bold text-[#00d2ff]">2</span>
+              <h3 class="text-base font-semibold text-white">Step 2/5 — Clearing Stuck State</h3>
+              <p class="text-sm text-slate-300 mt-1">Stops active spooling safely and clears stuck queue conditions that block new print jobs from progressing.</p>
+            </li>
+            <li class="ml-7">
+              <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#090d1a] border border-[#7f5af0] text-xs font-mono font-bold text-[#a78bfa]">3</span>
+              <h3 class="text-base font-semibold text-white">Step 3/5 — Restarting Print Spooler</h3>
+              <p class="text-sm text-slate-300 mt-1">Restarts the Windows Print Spooler service cleanly so printer subsystem handles and queues re-initialize properly.</p>
+            </li>
+            <li class="ml-7">
+              <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#090d1a] border border-[#7f5af0] text-xs font-mono font-bold text-[#a78bfa]">4</span>
+              <h3 class="text-base font-semibold text-white">Step 4/5 — Verifying Service Status is Running</h3>
+              <p class="text-sm text-slate-300 mt-1">Confirms that the Print Spooler service reports <code class="font-mono text-xs text-emerald-400">Running</code> and is responsive before proceeding.</p>
+            </li>
+            <li class="ml-7">
+              <span class="absolute -left-3.5 flex items-center justify-center w-7 h-7 rounded-full bg-[#090d1a] border border-emerald-400 text-xs font-mono font-bold text-emerald-400">5</span>
+              <h3 class="text-base font-semibold text-white">Step 5/5 — Rechecking Printer Readiness &amp; Queue State</h3>
+              <p class="text-sm text-slate-300 mt-1">Performs a final status sweep and updates the Printer Status banner (for example, <span class="text-emerald-400 font-medium">Printer is ready</span>) along with the latest queue summary.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 7. Troubleshooting & FAQ -->
+      <section id="faq" class="space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white tracking-tight">Troubleshooting &amp; FAQ</h2>
+          <p class="text-sm sm:text-base text-slate-400 mt-1">Quick answers to common questions about installation, permissions, and logs.</p>
+        </div>
+
+        <div class="space-y-3" id="faqAccordion">
+          <!-- FAQ 1 -->
+          <div class="accordion-item glass lift-card rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/5 transition">
+              <span class="font-semibold text-white text-sm sm:text-base">Why does Windows ask for Administrator permission?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
+                Managing Windows services such as <code class="font-mono text-xs text-[#00d2ff]">Spooler</code> requires elevated privileges. Approving the User Account Control (UAC) prompt allows Prickly's Printer Fixer to stop, reset, and restart the Print Spooler safely.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 2 -->
+          <div class="accordion-item glass lift-card rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/5 transition">
+              <span class="font-semibold text-white text-sm sm:text-base">What if Windows SmartScreen shows "Unknown Publisher"?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
+                Independent releases without a paid Extended Validation (EV) code-signing certificate may trigger a SmartScreen warning even when file metadata lists <strong class="text-white">PricklyStudios</strong>. If you downloaded the file from the official website, click <strong class="text-white">More info</strong> and then <strong class="text-white">Run anyway</strong>.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 3 -->
+          <div class="accordion-item glass lift-card rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/5 transition">
+              <span class="font-semibold text-white text-sm sm:text-base">How do I uninstall Prickly's Printer Fixer?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
+                If installed via <code class="font-mono text-xs text-white">PricklysPrinterFixer-Setup.exe</code>, open Windows <strong class="text-white">Settings → Apps → Installed apps</strong>, locate <strong class="text-white">Prickly's Printer Fixer</strong>, and select <strong class="text-white">Uninstall</strong>. If you used the portable executable, simply delete <code class="font-mono text-xs text-white">PricklysPrinterFixer.exe</code>.
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ 4 -->
+          <div class="accordion-item glass lift-card rounded-2xl overflow-hidden">
+            <button type="button" class="accordion-trigger w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-white/5 transition">
+              <span class="font-semibold text-white text-sm sm:text-base">Where are repair logs shown?</span>
+              <svg class="accordion-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="accordion-content">
+              <div class="px-6 pb-5 text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
+                All diagnostic and repair output is displayed live with timestamps inside the scrollable <strong class="text-white">REPAIR LOG</strong> panel at the bottom of the Printer Health Center window.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="glass-strong border-x-0 border-b-0 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-300">
+      <div>
+        Powered By
+        <a
+          href="https://pricklystudios.netlify.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-semibold text-[#00d2ff] hover:text-white transition mx-0.5"
+        >
+          PricklyStudios
+        </a>
+        © 2026-27 · A PricklyStudios Project
+      </div>
+      <a
+        href="https://printerfixer.pricklystudios.dpdns.org"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-xs font-medium text-[#00d2ff] hover:text-white transition"
+      >
+        Download on Main Page →
+      </a>
+    </div>
+  </footer>
+
+  <!-- Interactive Scripts: Sidebar Drawer, Active Scroll Highlight, Copy Buttons, Accordion -->
+  <script>
+    (function () {
+      // 1. Mobile sidebar drawer toggle
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebarBackdrop');
+
+      function openSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+
+      if (mobileMenuBtn) mobileMenuBtn.addEventListener('click', openSidebar);
+      if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+      if (backdrop) backdrop.addEventListener('click', closeSidebar);
+
+      // Close drawer after clicking a link on mobile
+      const tocLinks = document.querySelectorAll('#tocNav a');
+      tocLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          if (window.innerWidth < 1024) closeSidebar();
+        });
+      });
+
+      // 2. Active section highlighting via IntersectionObserver
+      const sections = document.querySelectorAll('main section[id]');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                const id = entry.target.getAttribute('id');
+                tocLinks.forEach((link) => {
+                  link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+                });
+              }
+            });
+          },
+          { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+      }
+
+      // 3. FAQ Accordion
+      const accordionItems = document.querySelectorAll('.accordion-item');
+      accordionItems.forEach((item) => {
+        const trigger = item.querySelector('.accordion-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.classList.contains('open');
+          accordionItems.forEach((other) => other.classList.remove('open'));
+          if (!isOpen) item.classList.add('open');
+        });
+      });
+
+      // 4. Copy command buttons using document.execCommand('copy') for iframe compatibility
+      const copyButtons = document.querySelectorAll('.copy-btn');
+      copyButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const text = btn.getAttribute('data-copy');
+          if (!text) return;
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          try {
+            document.execCommand('copy');
+            const label = btn.querySelector('span');
+            if (label) {
+              const original = label.textContent;
+              label.textContent = 'Copied!';
+              setTimeout(() => {
+                label.textContent = original;
+              }, 1600);
+            }
+          } catch (err) {
+            console.error('Copy failed:', err);
+          } finally {
+            document.body.removeChild(textarea);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
